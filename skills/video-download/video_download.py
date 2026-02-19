@@ -24,7 +24,19 @@ def get_token(app_id, app_secret):
 
 def download_video(url, output_path=None):
     """使用yt-dlp下载视频"""
-    if not output_path:
+    # 获取视频信息
+    info_cmd = ["yt-dlp", "--dump-json", "--no-playlist", url]
+    try:
+        info_result = subprocess.run(info_cmd, capture_output=True, text=True, timeout=30)
+        if info_result.returncode == 0:
+            import json
+            info = json.loads(info_result.stdout)
+            site = info.get("extractor", "unknown").replace("-", "_")
+            title = info.get("title", "video")[:50]  # 限制标题长度
+            # 清理文件名中的非法字符
+            title = "".join(c for c in title if c.isalnum() or c in " _-").strip()
+            output_path = f"/tmp/{site}_{title}.mp4"
+    except:
         output_path = "/tmp/video.mp4"
     
     cmd = [
@@ -132,6 +144,10 @@ def main():
         sys.exit(1)
     
     print(f"下载完成: {video_path}")
+    
+    # 生成输出文件名
+    base_name = os.path.basename(video_path).replace(".mp4", "")
+    compressed_path = f"/tmp/{base_name}_compressed.mp4"
     
     config = load_config()
     max_size = config.get("max_size_mb", 25)
