@@ -1,0 +1,12 @@
+{
+  "feishu": {
+    "app_id": "你的飞书App ID",
+    "app_secret": "你的飞书App Secret",
+    "group_chat_id": "飞书群ID"
+  },
+  "stocks": [
+    "600519",
+    "000001",
+    "300750"
+  ]
+}
